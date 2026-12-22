@@ -1,0 +1,70 @@
+PROJECT CONTEXT: 8-Puzzle Solver (AI Lab course project)
+=========================================================
+Last updated: 2026-12-22
+
+ASSIGNMENT
+- "8-Puzzle Solver Using A* Search": solve the 8-puzzle by sliding tiles into order,
+  using A* with a Manhattan-distance heuristic, efficiently.
+- Techniques: A* search, heuristic search.
+- Deliverable is a Flutter mobile app (student's course project, BU Sem 5 AI Lab).
+
+ENVIRONMENT
+- Path: d:\Everything\BU\Sem 5\AI Lab\Project\eight_puzzle\eight_puzzle
+- Windows 11, shell PowerShell/Git Bash. Not a git repo.
+- Flutter 3.38.7 (Dart 3.10). pubspec sdk constraint: ^3.7.0 (needed for Color.withValues).
+- Dependencies: flutter, collection (PriorityQueue). Dev: flutter_test, flutter_lints.
+- Android package com.suleman.eight_puzzle; android/ios/web folders already generated.
+- setup.bat / setup.sh regenerate platform folders (optional now).
+
+CODE LAYOUT
+- lib/puzzle_solver.dart  Pure Dart. goalState=[1..8,0] (0=blank, row-major), manhattan(),
+  misplacedTiles(), Heuristic enum {none, misplaced, manhattan}, isValidBoard(), parseBoard(),
+  isSolvable() (even inversion count), neighbors(), search(start,{heuristic}) -> SolveResult?,
+  solve(start) = search with Manhattan (top-level, single arg, used with compute()).
+  SolveResult{path, nodesExpanded, nodesGenerated, elapsed, moves}.
+  States packed into base-9 int keys; bestG map; stale queue entries skipped;
+  tie-break on equal f prefers larger g.
+- lib/main.dart  PuzzlePage: stats chips (Moves, Distance, Optimal, Nodes), status text,
+  board, speed slider (80-800 ms), Shuffle / Solve / Stop buttons, info bottom sheet,
+  "Enter a board" dialog (_BoardInputDialog, 9 digits, 0 = blank), solvability pre-check
+  before running solve in compute() isolate, portrait lock, haptics.
+- lib/widgets/puzzle_board.dart  animated board/tiles (slide, pop-in, shake, pulse, Semantics labels).
+- lib/widgets/confetti.dart  win confetti. lib/theme.dart  AppColors.
+- test/puzzle_solver_test.dart  (solver correctness, optimal vs BFS, legal paths, 181,440 solvable
+  permutations, parseBoard, heuristic comparison). test/widget_test.dart (board entry, unsolvable,
+  invalid input, illegal tap). Total 28 tests, all passing.
+- README.md rewritten (algorithm, results table, run instructions, layout).
+
+WORK DONE THIS SESSION
+- Reviewed whole project; original solver was already correct (5 tests passing, 3 analyzer infos).
+- Refactored solver, added stats/heuristics/validation; added custom board input and unsolvable
+  detection; fixed deprecations (withOpacity -> withValues); accessibility labels; app renamed
+  "8-Puzzle Solver" on Android/iOS/web; .gitignore cleaned; tests 5 -> 28.
+- Verified: flutter analyze = no issues; flutter test = 28 pass; flutter build apk --release OK
+  (build\app\outputs\flutter-apk\app-release.apk, 43.9 MB, debug-signed).
+
+BENCHMARKS (200 random solvable boards + hardest board, all optimal, avg 22.0 moves)
+- h=0:        avg expanded 93,105 | max 181,439 | avg 336 ms
+- misplaced:  avg expanded 11,489 | max 121,537 | avg 38 ms
+- Manhattan:  avg expanded    816 | max   6,792 | avg 2 ms
+- Hardest board [8,6,7,2,5,4,3,0,1]: 31 moves, 6,792 expanded, 10,474 generated, ~15 ms.
+
+EVALUATION GIVEN TO USER
+- Estimated ~9/10 (my own estimate, not teacher's rubric). Missing for full marks: A* open/closed
+  list visualisation, 15-puzzle/IDA* extension, and a written report/presentation.
+
+KNOWN CAVEATS / OPEN ITEMS
+- Widget test "unsolvable custom board" uses pump(500ms) instead of pumpAndSettle after tapping
+  Solve because pumpAndSettle timed out; cause not investigated (check for a perpetual animation).
+- Custom-board dialog and keyboard not manually tested on a real device; app never run on a device
+  or emulator this session (only tests + APK build).
+- APK is debug-signed (fine for lab submission).
+
+USER PREFERENCES / SETTINGS
+- User ran /autocompact auto all (near 400k, 1M models).
+- User asked for this context.txt so context is not lost.
+- User email is private; do not send it to external services.
+
+LOGO: assets/icon/icon.png + icon_fg.png, applied via flutter_launcher_icons (config in pubspec.yaml). Re-run: dart run flutter_launcher_icons
+TEAM: Hassan Niazi, Kumail Abbas, Khizar Bhutto. Logo = H/K/K coloured tiles + 4-8, assets/icon/team_logo.webp banner; team credited in info sheet and README.
+UPDATE: user supplied assets/icon/team_logo.webp (K H K order, 1408x704, bg ~#293558) - now the only logo (png removed). Launcher icons are cropped from it. lib/welcome_page.dart = first screen (logo + "Submitted to / Shahid Khan" + Start Game button, no timer); PuzzleApp(showWelcome) flag, tests use false. Info sheet shows logo. Android launch background colour #293558. 29 tests pass.
